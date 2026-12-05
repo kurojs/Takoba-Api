@@ -5,6 +5,7 @@ import com.takoba.api.service.exception.ResourceNotFoundException;
 import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.ParameterErrors;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -45,6 +46,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ) {
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getParameterValidationResults().forEach(result -> {
+            // A validated @RequestBody (e.g. AiController, which also validates a header) reports its
+            // errors per field, so the response has the same shape as MethodArgumentNotValidException.
+            if (result instanceof ParameterErrors parameterErrors) {
+                parameterErrors.getFieldErrors()
+                        .forEach(fe -> errors.putIfAbsent(fe.getField(), fe.getDefaultMessage()));
+                return;
+            }
             String paramName = result.getMethodParameter().getParameterName();
             String key = paramName != null ? paramName : "parameter";
             result.getResolvableErrors().forEach(err ->

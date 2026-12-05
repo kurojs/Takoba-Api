@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Takoba API - Credits</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --accent: #14532d;
+            --line: #d1d5db;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #111827;
+                --text: #e5e7eb;
+                --muted: #9ca3af;
+                --accent: #4ade80;
+                --line: #374151;
+            }
+        }
+
+        body {
+            margin: 0 auto;
+            padding: 2rem 1rem 4rem;
+            max-width: 46rem;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.55;
+        }
+
+        h1 {
+            color: var(--accent);
+            margin-bottom: .25rem;
+        }
+
+        h2 {
+            color: var(--accent);
+            margin-top: 2rem;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: .25rem;
+        }
+
+        a {
+            color: var(--accent);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        li {
+            margin-bottom: .6rem;
+        }
+    </style>
+</head>
+<body>
+<h1>Takoba API</h1>
+<p class="muted">Japanese dictionary API used by the Takoba extension. The data comes from the open projects below;
+    please respect their licences if you reuse it.</p>
+
+<h2>Data</h2>
+<ul>
+    <li>
+        <strong>JMdict</strong> and <strong>KANJIDIC2</strong>: dictionary entries, kanji, readings and meanings.
+        &copy; the <a href="https://www.edrdg.org/">Electronic Dictionary Research and Development Group</a>,
+        used under the <a href="https://www.edrdg.org/edrdg/licence.html">EDRDG licence</a>.
+    </li>
+    <li>
+        <strong>Tatoeba</strong>: example sentences and their translations, contributed by the
+        <a href="https://tatoeba.org/">Tatoeba</a> community. Licences are listed on the
+        <a href="https://tatoeba.org/en/downloads">downloads page</a>.
+    </li>
+    <li>
+        <strong>KanjiVG</strong>: stroke order diagrams, &copy; Ulrich Apel and contributors, licensed under
+        <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.
+        Project page: <a href="https://kanjivg.tagaini.net/">kanjivg.tagaini.net</a>.
+    </li>
+    <li>
+        <strong>Kanjium</strong>: pitch accent data from
+        <a href="https://github.com/mifunetoshiro/kanjium">github.com/mifunetoshiro/kanjium</a>.
+    </li>
+    <li>
+        <strong>JLPT levels</strong>: Jonathan Waller's
+        <a href="https://www.tanos.co.uk/jlpt/">JLPT Resources</a> (Tanos), licensed under CC BY.
+    </li>
+</ul>
+
+<h2>Services</h2>
+<ul>
+    <li>Word audio is fetched on demand from JapanesePod101.</li>
+    <li>Translation uses Google Translate; AI explanations use the Gemini API with the key supplied by the caller.</li>
+    <li>Furigana is generated with <a href="https://github.com/atilika/kuromoji">Kuromoji</a>.</li>
+</ul>
+
+<h2>API</h2>
+<p>Health check: <a href="/actuator/health">/actuator/health</a>.</p>
+</body>
+</html>
