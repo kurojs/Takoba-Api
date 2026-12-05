@@ -1,0 +1,622 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Generated server url"
+    }
+  ],
+  "paths": {
+    "/api/v1/translate": {
+      "post": {
+        "tags": [
+          "translate-controller"
+        ],
+        "operationId": "translate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search/words": {
+      "post": {
+        "tags": [
+          "search-controller"
+        ],
+        "operationId": "words",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search/sentences": {
+      "post": {
+        "tags": [
+          "search-controller"
+        ],
+        "operationId": "sentences",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentenceSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentencesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search/kanji": {
+      "post": {
+        "tags": [
+          "search-controller"
+        ],
+        "operationId": "kanji",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KanjiSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/KanjiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/furigana": {
+      "post": {
+        "tags": [
+          "furigana-controller"
+        ],
+        "operationId": "furigana",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FuriganaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuriganaResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/explain": {
+      "post": {
+        "tags": [
+          "ai-controller"
+        ],
+        "operationId": "explain",
+        "parameters": [
+          {
+            "name": "X-Gemini-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiExplainRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiExplainResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kanji/{literal}/strokes": {
+      "get": {
+        "tags": [
+          "kanji-controller"
+        ],
+        "operationId": "strokes",
+        "parameters": [
+          {
+            "name": "literal",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\p{IsHan}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audio/word": {
+      "get": {
+        "tags": [
+          "audio-controller"
+        ],
+        "operationId": "word",
+        "parameters": [
+          {
+            "name": "kanji",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "maxLength": 50,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "kana",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 50,
+              "minLength": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TranslateRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(auto|[a-z]{2}(-[A-Za-z]{2,4})?)$"
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z]{2}(-[A-Za-z]{2,4})?$"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "text"
+        ]
+      },
+      "TranslateResponse": {
+        "type": "object",
+        "properties": {
+          "translation": {
+            "type": "string"
+          }
+        }
+      },
+      "WordSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "English",
+              "Spanish",
+              "German",
+              "French",
+              "Russian",
+              "Dutch",
+              "Swedish",
+              "Hungarian",
+              "Slovenian"
+            ]
+          },
+          "no_english": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "language",
+          "query"
+        ]
+      },
+      "PitchItemDto": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "high": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ReadingDto": {
+        "type": "object",
+        "properties": {
+          "kana": {
+            "type": "string"
+          },
+          "kanji": {
+            "type": "string"
+          }
+        }
+      },
+      "SenseDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string"
+          },
+          "pos": {
+            "type": "string"
+          },
+          "glosses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "WordDto": {
+        "type": "object",
+        "properties": {
+          "reading": {
+            "$ref": "#/components/schemas/ReadingDto"
+          },
+          "common": {
+            "type": "boolean"
+          },
+          "pitch": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchItemDto"
+            }
+          },
+          "senses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SenseDto"
+            }
+          }
+        }
+      },
+      "WordsResponse": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WordDto"
+            }
+          }
+        }
+      },
+      "SentenceSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "English",
+              "Spanish",
+              "German",
+              "French",
+              "Russian",
+              "Dutch",
+              "Swedish",
+              "Hungarian",
+              "Slovenian"
+            ]
+          },
+          "no_english": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "language",
+          "query"
+        ]
+      },
+      "SentenceDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          },
+          "eng": {
+            "type": "string"
+          }
+        }
+      },
+      "SentencesResponse": {
+        "type": "object",
+        "properties": {
+          "sentences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SentenceDto"
+            }
+          }
+        }
+      },
+      "KanjiSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "English",
+              "Spanish",
+              "German",
+              "French",
+              "Russian",
+              "Dutch",
+              "Swedish",
+              "Hungarian",
+              "Slovenian"
+            ]
+          }
+        },
+        "required": [
+          "language",
+          "query"
+        ]
+      },
+      "KanjiDto": {
+        "type": "object",
+        "properties": {
+          "literal": {
+            "type": "string"
+          },
+          "meanings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "onyomi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kunyomi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "jlpt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "grade": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stroke_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "frequency": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "radical": {
+            "type": "string"
+          }
+        }
+      },
+      "KanjiResponse": {
+        "type": "object",
+        "properties": {
+          "kanji": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KanjiDto"
+            }
+          }
+        }
+      },
+      "FuriganaRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "FuriganaResponse": {
+        "type": "object",
+        "properties": {
+          "furigana": {
+            "type": "string"
+          }
+        }
+      },
+      "AiExplainRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          },
+          "customPrompt": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "language",
+          "model",
+          "query"
+        ]
+      },
+      "AiExplainResponse": {
+        "type": "object",
+        "properties": {
+          "markdown": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

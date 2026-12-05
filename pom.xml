@@ -12,19 +12,24 @@
     <artifactId>api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>api</name>
-    <description/>
-    <url/>
+    <description>Self-hosted Japanese dictionary REST API (words, kanji, pitch accent, example sentences) for the Takoba extension</description>
+    <url>https://github.com/kurojs/Takoba-Api</url>
     <licenses>
-        <license/>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+        </license>
     </licenses>
     <developers>
-        <developer/>
+        <developer>
+            <id>kurojs</id>
+            <url>https://github.com/kurojs</url>
+        </developer>
     </developers>
     <scm>
-        <connection/>
-        <developerConnection/>
-        <tag/>
-        <url/>
+        <connection>scm:git:https://github.com/kurojs/Takoba-Api.git</connection>
+        <developerConnection>scm:git:https://github.com/kurojs/Takoba-Api.git</developerConnection>
+        <url>https://github.com/kurojs/Takoba-Api</url>
     </scm>
     <properties>
         <java.version>25</java.version>
