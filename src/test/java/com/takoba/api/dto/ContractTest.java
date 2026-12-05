@@ -1,5 +1,6 @@
 package com.takoba.api.dto;
 
+import com.takoba.api.dto.request.SentenceSearchRequest;
 import com.takoba.api.dto.request.WordSearchRequest;
 import com.takoba.api.dto.response.*;
 import org.junit.jupiter.api.Test;
@@ -69,5 +70,17 @@ class ContractTest {
 
         WordSearchRequest req = mapper.readValue("{\"query\":\"水\",\"language\":\"Spanish\",\"no_english\":true}", WordSearchRequest.class);
         assertThat(req.noEnglish()).isTrue();
+    }
+
+    @Test
+    void searchRequests_acceptAMissingNoEnglishField() throws Exception {
+        // no_english is optional (as in the original Jotoba API): curl and Swagger users will not send it
+        WordSearchRequest words = mapper.readValue("{\"query\":\"水\",\"language\":\"English\"}", WordSearchRequest.class);
+        assertThat(words.query()).isEqualTo("水");
+        assertThat(words.noEnglish()).isNull();
+
+        SentenceSearchRequest sentences = mapper.readValue("{\"query\":\"水\",\"language\":\"English\"}", SentenceSearchRequest.class);
+        assertThat(sentences.query()).isEqualTo("水");
+        assertThat(sentences.noEnglish()).isNull();
     }
 }

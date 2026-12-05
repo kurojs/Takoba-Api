@@ -104,4 +104,30 @@ class SearchWordsIT {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.query").exists());
     }
+
+    @Test
+    void searchWords_worksWithoutTheOptionalNoEnglishField() throws Exception {
+        // curl and Swagger users do not send no_english; a missing primitive used to fail with 400 under Jackson 3
+        mockMvc.perform(post("/api/v1/search/words")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"query":"食べる","language":"Spanish"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.words[0].reading.kanji").value("食べる"));
+    }
+
+    @Test
+    void searchWords_inflectedTextFindsTheDictionaryForm() throws Exception {
+        // "食べました" matches nothing directly; Kuromoji gives the base form 食べる, which is in the database
+        mockMvc.perform(post("/api/v1/search/words")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"query":"食べました","language":"Spanish"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.words[0].reading.kanji").value("食べる"));
+    }
 }
