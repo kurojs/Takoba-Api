@@ -1,0 +1,16 @@
+# HTTPS reverse proxy in front of the API.
+# DOMAIN comes from .env. Without it Caddy serves https://localhost with its own local certificate.
+# For a real domain, its DNS record must point at this server so Caddy can get a Let's Encrypt certificate.
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# Caddy adds X-Forwarded-For; Tomcat trusts it only because Caddy is on the private Docker network
+	# (server.forward-headers-strategy=native), so the rate limit counts each real client IP separately.
+	reverse_proxy api:8080
+}
