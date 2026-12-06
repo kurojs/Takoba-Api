@@ -37,7 +37,9 @@ public class SentenceService {
 
         List<Long> sentenceIds = candidates.stream().map(Sentence::getId).toList();
         String targetLang = req.language().getTatoebaCode();
-        Set<String> langs = Set.of(targetLang, "eng");
+        // targetLang is already "eng" for English, so Set.of(targetLang, "eng")
+        // would throw IllegalArgumentException("duplicate element: eng").
+        Set<String> langs = new HashSet<>(List.of(targetLang, "eng"));
 
         List<SentenceLink> links = sentenceRepository.findLinks(sentenceIds, langs);
         Map<Long, Map<String, String>> translationsBySentence = new HashMap<>();

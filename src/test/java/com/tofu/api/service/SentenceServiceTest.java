@@ -63,6 +63,22 @@ class SentenceServiceTest {
         );
     }
 
+    @Test
+    void searchSentences_englishTargetDoesNotThrowOnDuplicateEng() {
+        Sentence s1 = new Sentence(1L, "jpn", "水を飲む。");
+        Sentence t1Eng = new Sentence(11L, "eng", "I drink water.");
+
+        when(sentenceRepository.findJapaneseContaining("%水%", 20)).thenReturn(List.of(s1));
+        when(sentenceRepository.findLinks(List.of(1L), Set.of("eng"))).thenReturn(List.of(link(s1, t1Eng)));
+
+        List<SentenceDto> results =
+                sentenceService.searchSentences(new SentenceSearchRequest("水", Language.ENGLISH, false));
+
+        assertThat(results).containsExactly(
+                new SentenceDto("水を飲む。", "I drink water.", "I drink water.")
+        );
+    }
+
     private SentenceLink link(Sentence sentence, Sentence translation) {
         SentenceLink sl = new SentenceLink();
         sl.setSentence(sentence);
