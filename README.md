@@ -182,5 +182,5 @@ k6 run scripts/k6-search-words.js                              # another host: -
 ## Licence
 
 Source code: [MIT](LICENSE). The dictionary data keeps the licences of its projects (JMdict and KANJIDIC2 from the
-EDRDG, Tatoeba, KanjiVG, Kanjium, Tanos JLPT lists); they are credited at `/about` and in
+EDRDG, Tatoeba, KanjiVG, Kanjium, Tanos JLPT lists); see [NOTICE](NOTICE), the `/about` page and
 [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).

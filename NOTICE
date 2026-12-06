@@ -1,0 +1,15 @@
+Takoba API
+Copyright (c) 2026 kurojs
+
+The MIT licence in the LICENSE file covers the source code of this repository only.
+
+The dictionary data that the importer loads, and the small excerpts under
+src/test/resources/sample-data, keep the licences of their original projects:
+
+  - JMdict and KANJIDIC2: Electronic Dictionary Research and Development Group (EDRDG)
+  - Tatoeba: the Tatoeba project and its contributors
+  - KanjiVG: Ulrich Apel and contributors (CC BY-SA 3.0)
+  - Kanjium: see https://github.com/mifunetoshiro/kanjium
+  - JLPT lists: Jonathan Waller, https://www.tanos.co.uk/jlpt/ (CC BY)
+
+Details, links and attribution requirements: docs/DATA_SOURCES.md
