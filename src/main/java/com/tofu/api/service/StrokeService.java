@@ -14,27 +14,32 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Renders KanjiVG stroke data the way Jotoba does: a horizontal filmstrip of
+ * {@code N} frames (one per stroke), where frame {@code k} shows strokes {@code 0..k}
+ * with the newest stroke highlighted and the previous ones muted. A faint calligraphy
+ * grid sits underneath. Single accent colour (green) plus a neutral muted tone for
+ * history, no numbers — the same look the extension used to consume from Jotoba's
+ * {@code /resource/kanji/frames/{literal}} endpoint.
+ *
+ * <p>Geometry is reused verbatim from KanjiVG (CC BY-SA 3.0).</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class StrokeService {
 
-    /**
-     * Vivid, stroke-by-stroke palette. Each stroke gets its own colour so the drawing
-     * order is readable at a glance. Colours are picked to stay legible on both light
-     * and dark backgrounds.
-     */
-    private static final String[] PALETTE = {
-            "#e63946", "#f3722c", "#f9a826", "#43aa8b", "#277da1",
-            "#6a4c93", "#b5179e", "#118ab2", "#06a77d", "#ef476f"
-    };
+    /** Size of a single frame; KanjiVG's native viewBox is 109x109. */
+    private static final int FRAME = 109;
+
+    /** Colour of the stroke being drawn in a frame (the "current" stroke). */
+    static final String INK = "#40c057";
+    /** Colour of strokes already drawn earlier in the same frame. */
+    static final String MUTED = "#adb5bd";
+    /** Calligraphy grid / frame border colour. */
+    static final String GRID = "#ddd";
 
     private static final Pattern STROKE_PATH =
             Pattern.compile("<path\\b[^>]*?\\bd=\"([^\"]*)\"");
-    private static final Pattern STROKE_NUMBER =
-            Pattern.compile("<text\\b[^>]*?transform=\"matrix\\(1 0 0 1 (-?[0-9.]+) (-?[0-9.]+)\\)\"[^>]*?>\\s*(\\d+)\\s*</text>");
-
-    /** Per-stroke animation delay, in milliseconds. */
-    private static final double STROKE_MS = 300;
 
     private final AppProperties appProperties;
 
@@ -54,15 +59,6 @@ public class StrokeService {
         }
     }
 
-    /**
-     * Turns a raw KanjiVG SVG into a coloured, animated stroke-order SVG.
-     *
-     * <p>The stroke geometry and the number positions are reused verbatim from KanjiVG;
-     * only the presentation changes: one colour per stroke, a numbered badge per stroke,
-     * and a CSS draw-in animation. The dash animation lives in the {@code <style>} block,
-     * so renderers that ignore CSS (e.g. static rasterisers) still show fully drawn,
-     * coloured strokes instead of dotted ones.</p>
-     */
     static String render(String kanjiVg) {
         List<String> strokes = new ArrayList<>();
         Matcher pathMatcher = STROKE_PATH.matcher(kanjiVg);
@@ -70,62 +66,52 @@ public class StrokeService {
             strokes.add(pathMatcher.group(1));
         }
 
-        List<double[]> numberPositions = new ArrayList<>();
-        List<String> numberLabels = new ArrayList<>();
-        Matcher numberMatcher = STROKE_NUMBER.matcher(kanjiVg);
-        while (numberMatcher.find()) {
-            numberPositions.add(new double[]{
-                    Double.parseDouble(numberMatcher.group(1)),
-                    Double.parseDouble(numberMatcher.group(2))
-            });
-            numberLabels.add(numberMatcher.group(3));
-        }
+        int count = strokes.size();
+        int width = Math.max(count, 1) * FRAME;
 
-        StringBuilder svg = new StringBuilder(4096);
+        StringBuilder svg = new StringBuilder(2048);
         svg.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         svg.append("<!-- Stroke order generated from KanjiVG (CC BY-SA 3.0, https://kanjivg.tagaini.net) -->\n");
-        svg.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"109\" height=\"109\" viewBox=\"0 0 109 109\">\n");
+        svg.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(width)
+                .append("\" height=\"").append(FRAME)
+                .append("\" viewBox=\"0 0 ").append(width).append(' ').append(FRAME).append("\">\n");
 
-        svg.append("<style>")
-                .append("@keyframes tofu-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}")
-                .append(".tofu-s{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;")
-                .append("stroke-dasharray:1;stroke-dashoffset:0;animation:tofu-draw .3s ease-out both}")
-                .append(".tofu-grid{fill:none;stroke:#8a8f98;stroke-width:.5;stroke-dasharray:3 2;opacity:.45}")
-                .append(".tofu-num{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;")
-                .append("font-weight:700;font-size:7px;text-anchor:middle;dominant-baseline:central}")
-                .append("</style>\n");
-
-        // Faint guide lines, like a calligraphy grid.
-        svg.append("<g class=\"tofu-grid\"><path d=\"M54.5,0V109\"/><path d=\"M0,54.5H109\"/></g>\n");
-
-        // Stroke paths: one colour per stroke, drawn one after another.
-        svg.append("<g>\n");
-        for (int i = 0; i < strokes.size(); i++) {
-            String color = PALETTE[i % PALETTE.length];
-            long delay = Math.round(i * STROKE_MS);
-            svg.append("<path class=\"tofu-s\" pathLength=\"1\" d=\"").append(strokes.get(i))
-                    .append("\" stroke=\"").append(color)
-                    .append("\" style=\"animation-delay:").append(delay).append("ms\"/>\n");
+        // Calligraphy grid: frame borders, vertical dividers and dashed centre guides.
+        svg.append("<g fill=\"none\" stroke=\"").append(GRID).append("\" stroke-width=\"2\">\n");
+        svg.append(line(1, 1, width - 1, 1));
+        svg.append(line(1, 1, 1, FRAME - 1));
+        svg.append(line(1, FRAME - 1, width - 1, FRAME - 1));
+        svg.append(line(width - 1, 1, width - 1, FRAME - 1));
+        for (int k = 1; k < count; k++) {
+            svg.append(line(k * FRAME, 1, k * FRAME, FRAME - 1));
+        }
+        svg.append("<line x1=\"1\" y1=\"54.5\" x2=\"").append(width - 1)
+                .append("\" y2=\"54.5\" stroke-dasharray=\"3 3\"/>\n");
+        for (int k = 0; k < count; k++) {
+            double cx = FRAME / 2.0 + k * FRAME;
+            svg.append("<line x1=\"").append(fmt(cx)).append("\" y1=\"1\" x2=\"").append(fmt(cx))
+                    .append("\" y2=\"").append(FRAME - 1).append("\" stroke-dasharray=\"3 3\"/>\n");
         }
         svg.append("</g>\n");
 
-        // Numbered badges, reusing the KanjiVG stroke-number anchor positions.
-        svg.append("<g>\n");
-        int badges = Math.min(strokes.size(), numberPositions.size());
-        for (int i = 0; i < badges; i++) {
-            String color = PALETTE[i % PALETTE.length];
-            String x = fmt(numberPositions.get(i)[0]);
-            String y = fmt(numberPositions.get(i)[1]);
-            svg.append("<circle cx=\"").append(x).append("\" cy=\"").append(y)
-                    .append("\" r=\"5.4\" fill=\"").append(color)
-                    .append("\" stroke=\"#0b0b0f\" stroke-width=\"0.6\"/>\n");
-            svg.append("<text class=\"tofu-num\" x=\"").append(x).append("\" y=\"").append(y)
-                    .append("\" fill=\"#ffffff\">").append(numberLabels.get(i)).append("</text>\n");
+        // One frame per stroke: frame k draws strokes 0..k, newest in ink, earlier muted.
+        for (int k = 0; k < count; k++) {
+            svg.append("<g transform=\"translate(").append(k * FRAME).append(",0)\">\n");
+            for (int j = 0; j <= k; j++) {
+                svg.append("<path fill=\"none\" stroke=\"")
+                        .append(j == k ? INK : MUTED)
+                        .append("\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"")
+                        .append(strokes.get(j)).append("\"/>\n");
+            }
+            svg.append("</g>\n");
         }
-        svg.append("</g>\n");
 
         svg.append("</svg>\n");
         return svg.toString();
+    }
+
+    private static String line(int x1, int y1, int x2, int y2) {
+        return "<line x1=\"" + x1 + "\" y1=\"" + y1 + "\" x2=\"" + x2 + "\" y2=\"" + y2 + "\"/>\n";
     }
 
     private static String fmt(double value) {

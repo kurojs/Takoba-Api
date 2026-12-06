@@ -45,58 +45,64 @@ class StrokeServiceTest {
 
         String svg = service.svgFor("水");
         assertThat(svg).contains("</svg>");
-        assertThat(svg).contains("class=\"tofu-s\"");
-        assertThat(svg).contains("#e63946");
+        assertThat(svg).contains("stroke=\"#40c057\"");
 
         assertThatThrownBy(() -> service.svgFor("龍"))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test
-    void render_coloursEveryStrokeAndDropsBlack() {
+    void render_makesOneFramePerStrokeWithAFilmstripWidth() {
         String svg = StrokeService.render(RAW_KANJIVG);
 
-        // One animation class per stroke, no leftover black stroke colour from KanjiVG.
-        assertThat(count(svg, "class=\"tofu-s\"")).isEqualTo(2);
-        assertThat(count(svg, "pathLength=\"1\"")).isEqualTo(2);
-        assertThat(svg).doesNotContain("#000000");
-
-        // Palette cycles per stroke.
-        assertThat(svg).contains("stroke=\"#e63946\"");
-        assertThat(svg).contains("stroke=\"#f3722c\"");
+        // Two strokes -> a two-frame filmstrip, 109px per frame.
+        assertThat(svg).contains("width=\"218\"");
+        assertThat(svg).contains("viewBox=\"0 0 218 109\"");
     }
 
     @Test
-    void render_addsAnimatedStyleAndNumberedBadges() {
+    void render_drawsCumulativeStrokesPerFrameWithNewestInkAndEarlierMuted() {
         String svg = StrokeService.render(RAW_KANJIVG);
 
-        // Draw-in animation lives in CSS so static renderers fall back to solid strokes.
-        assertThat(svg).contains("@keyframes tofu-draw");
-        assertThat(svg).contains("animation-delay:0ms");
-        assertThat(svg).contains("animation-delay:300ms");
+        // frame 0: stroke 0 (ink). frame 1: stroke 0 (muted) + stroke 1 (ink) = 3 paths.
+        assertThat(count(svg, "<path")).isEqualTo(3);
+        assertThat(count(svg, "stroke=\"" + StrokeService.INK + "\"")).isEqualTo(2);
+        assertThat(count(svg, "stroke=\"" + StrokeService.MUTED + "\"")).isEqualTo(1);
 
-        // A badge and a label per stroke, reusing the KanjiVG anchor positions.
-        assertThat(count(svg, "<circle")).isEqualTo(2);
-        assertThat(svg).contains("cx=\"12\" cy=\"12\"");
-        assertThat(svg).contains("cx=\"80\" cy=\"20\"");
-        assertThat(svg).contains(">1</text>");
-        assertThat(svg).contains(">2</text>");
+        // frame 1 is translated by exactly one frame width.
+        assertThat(svg).contains("transform=\"translate(0,0)\"");
+        assertThat(svg).contains("transform=\"translate(109,0)\"");
+    }
+
+    @Test
+    void render_usesASingleAccentColourAndNoNumbersOrRainbow() {
+        String svg = StrokeService.render(RAW_KANJIVG);
+
+        // No leftover KanjiVG numbers, no per-stroke rainbow palette.
+        assertThat(svg).doesNotContain("<text");
+        assertThat(svg).doesNotContain("#000000");
+        assertThat(svg).doesNotContain("#e63946");
+        assertThat(svg).doesNotContain("#f3722c");
+
+        // Faint guide grid is present.
+        assertThat(svg).contains("stroke=\"#ddd\"");
+        assertThat(svg).contains("stroke-dasharray=\"3 3\"");
     }
 
     @Test
     void render_handlesEmptyInputWithoutThrowing() {
         String svg = StrokeService.render("<svg></svg>");
         assertThat(svg).contains("</svg>");
-        assertThat(count(svg, "class=\"tofu-s\"")).isZero();
+        assertThat(count(svg, "<path")).isZero();
     }
 
     private static int count(String haystack, String needle) {
-        int count = 0;
+        int n = 0;
         int idx = 0;
         while ((idx = haystack.indexOf(needle, idx)) != -1) {
-            count++;
+            n++;
             idx += needle.length();
         }
-        return count;
+        return n;
     }
 }
