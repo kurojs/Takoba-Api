@@ -32,7 +32,7 @@ build/
 ### VS Code ###
 .vscode/
 
-### Takoba Project Data & Secrets ###
+### Tofu Project Data & Secrets ###
 data/
 .env
 *.log

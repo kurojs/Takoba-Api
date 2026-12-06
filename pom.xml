@@ -8,12 +8,12 @@
         <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.takoba</groupId>
+    <groupId>com.tofu</groupId>
     <artifactId>api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>api</name>
-    <description>Self-hosted Japanese dictionary REST API (words, kanji, pitch accent, example sentences) for the Takoba extension</description>
-    <url>https://github.com/kurojs/Takoba-Api</url>
+    <description>Self-hosted Japanese dictionary REST API (words, kanji, pitch accent, example sentences) for the Tofu extension</description>
+    <url>https://github.com/kurojs/tofu-api</url>
     <licenses>
         <license>
             <name>MIT License</name>
@@ -27,9 +27,9 @@
         </developer>
     </developers>
     <scm>
-        <connection>scm:git:https://github.com/kurojs/Takoba-Api.git</connection>
-        <developerConnection>scm:git:https://github.com/kurojs/Takoba-Api.git</developerConnection>
-        <url>https://github.com/kurojs/Takoba-Api</url>
+        <connection>scm:git:https://github.com/kurojs/tofu-api.git</connection>
+        <developerConnection>scm:git:https://github.com/kurojs/tofu-api.git</developerConnection>
+        <url>https://github.com/kurojs/tofu-api</url>
     </scm>
     <properties>
         <java.version>25</java.version>

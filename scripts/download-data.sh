@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Downloads all datasets required by Takoba API into <project root>/data/
+# Downloads all datasets required by Tofu API into <project root>/data/
 # Works regardless of the directory it is run from.
 # Usage: scripts/download-data.sh            (skips files already downloaded and intact)
 #        FORCE=1 scripts/download-data.sh    (re-downloads everything)
@@ -14,7 +14,7 @@ FORCE="${FORCE:-0}"
 
 LANGS=(jpn eng spa deu fra rus nld swe hun slv)
 
-CURL_OPTS=(-fL --retry 3 --retry-delay 2 --connect-timeout 30 -A "takoba-api-data-downloader")
+CURL_OPTS=(-fL --retry 3 --retry-delay 2 --connect-timeout 30 -A "tofu-api-data-downloader")
 
 log()  { printf '\033[1;34m[data]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[warn]\033[0m %s\n' "$*" >&2; }

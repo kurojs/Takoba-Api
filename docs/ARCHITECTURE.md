@@ -1,11 +1,11 @@
 # Architecture
 
-Takoba API is a single Spring Boot application backed by PostgreSQL. There is no search engine, message queue or
+Tofu API is a single Spring Boot application backed by PostgreSQL. There is no search engine, message queue or
 second service: the dictionary fits in one database and PostgreSQL's `pg_trgm` extension handles partial text search.
 
 ```mermaid
 flowchart LR
-    ext["Takoba extension<br/>(or any HTTP client)"] -->|HTTPS + JSON| caddy["Caddy<br/>automatic HTTPS"]
+    ext["Tofu extension<br/>(or any HTTP client)"] -->|HTTPS + JSON| caddy["Caddy<br/>automatic HTTPS"]
     caddy --> api
 
     subgraph api["Spring Boot API (Java 25)"]
@@ -27,7 +27,7 @@ flowchart LR
 
 ## Packages
 
-Base package `com.takoba.api`.
+Base package `com.tofu.api`.
 
 | Package | Contains |
 |---|---|
@@ -71,7 +71,7 @@ sequenceDiagram
 ```
 
 Within each match type, common words (`is_common`) come first, then the lowest `position`. For gloss searches an
-exact gloss match comes before both. All limits come from `takoba.limits.*`.
+exact gloss match comes before both. All limits come from `tofu.limits.*`.
 
 ## Data model
 
@@ -150,7 +150,7 @@ stroke SVGs are not imported: they are served straight from `data/kanjivg/`.
 
 ## Decisions worth knowing
 
-- **Same JSON as Jotoba.** The Takoba extension only has to change its base URL. Fields it never reads (`url`,
+- **Same JSON as Jotoba.** The Tofu extension only has to change its base URL. Fields it never reads (`url`,
   `reading.furigana`) are not returned.
 - **PostgreSQL over a search engine.** `pg_trgm` GIN indexes cover "contains" searches, and a btree with
   `text_pattern_ops` covers exact and prefix searches. This keeps the deployment to one database.

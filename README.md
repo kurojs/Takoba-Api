@@ -1,12 +1,14 @@
-# Takoba API
+# Tofu API
 
-[![CI](https://github.com/kurojs/Takoba-Api/actions/workflows/ci.yml/badge.svg)](https://github.com/kurojs/Takoba-Api/actions/workflows/ci.yml)
+[![CI](https://github.com/kurojs/tofu-api/actions/workflows/ci.yml/badge.svg)](https://github.com/kurojs/tofu-api/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Java 25](https://img.shields.io/badge/Java-25-orange)
 ![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-6db33f)
 
+> Live API: <https://api-tofu.kuuro.me>
+
 A self-hosted **Japanese dictionary REST API**: words with pitch accent, kanji with stroke-order diagrams, example
-sentences, furigana, plus translation, AI explanations and word audio. It is the backend of the Takoba extension and
+sentences, furigana, plus translation, AI explanations and word audio. It is the backend of the Tofu extension and
 replaces its dependency on `jotoba.de`, returning the same JSON shape so the extension only has to change its base
 URL.
 
@@ -130,26 +132,26 @@ All routes start with `/api/v1`.
 - **Cache:** translations 24 h, audio 7 days, in memory (Caffeine). Failures are never cached.
 - **Gemini key:** you send your own key in `X-Gemini-Key`. It is forwarded in the `x-goog-api-key` header, never
   stored and never logged. Errors carry only the upstream status code.
-- **Timeouts:** every external call uses `takoba.http.timeout` (5 s) for connect and read.
+- **Timeouts:** every external call uses `tofu.http.timeout` (5 s) for connect and read.
 - **No login:** the API is public and stateless (`SecurityConfig`); abuse is handled by the rate limit.
 - **Unofficial services:** translation and audio use unofficial Google and JapanesePod101 endpoints that can change
   without notice. See [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
 ## Configuration
 
-Defaults are in `application.properties`. Any property can be set as an environment variable (`takoba.rate-limit.per-minute`
-becomes `TAKOBA_RATELIMIT_PERMINUTE`). Values are validated at startup: an invalid one stops the app with a clear message.
+Defaults are in `application.properties`. Any property can be set as an environment variable (`tofu.rate-limit.per-minute`
+becomes `TOFU_RATELIMIT_PERMINUTE`). Values are validated at startup: an invalid one stops the app with a clear message.
 
 | Property | Default | Meaning |
 |---|---|---|
-| `takoba.data-dir` | `./data` | Folder the importer reads and the stroke SVGs are served from |
-| `takoba.rate-limit.per-minute` | `60` | Requests per minute per IP |
-| `takoba.http.timeout` | `5s` | Connect and read timeout of external calls |
-| `takoba.cache.translation-ttl` | `24h` | How long a translation stays cached |
-| `takoba.cache.translation-max` | `10000` | Maximum cached translations |
-| `takoba.cache.audio-max` | `5000` | Maximum cached audio clips |
-| `takoba.limits.words` / `kanji` / `sentences` | `20` / `10` / `5` | Maximum results per search |
-| `takoba.google-translate-key` | empty | Optional key for Google's `translate-pa`; empty uses the keyless fallback. In `prod` it comes from `GOOGLE_TRANSLATE_KEY` |
+| `tofu.data-dir` | `./data` | Folder the importer reads and the stroke SVGs are served from |
+| `tofu.rate-limit.per-minute` | `60` | Requests per minute per IP |
+| `tofu.http.timeout` | `5s` | Connect and read timeout of external calls |
+| `tofu.cache.translation-ttl` | `24h` | How long a translation stays cached |
+| `tofu.cache.translation-max` | `10000` | Maximum cached translations |
+| `tofu.cache.audio-max` | `5000` | Maximum cached audio clips |
+| `tofu.limits.words` / `kanji` / `sentences` | `20` / `10` / `5` | Maximum results per search |
+| `tofu.google-translate-key` | empty | Optional key for Google's `translate-pa`; empty uses the keyless fallback. In `prod` it comes from `GOOGLE_TRANSLATE_KEY` |
 
 The `prod` profile also reads `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`.
 
@@ -168,7 +170,7 @@ External clients are tested against `MockRestServiceServer`; no test calls Googl
 rate limit would reject that traffic, so start the API with a higher limit first:
 
 ```bash
-TAKOBA_RATELIMIT_PERMINUTE=100000 ./mvnw spring-boot:run
+TOFU_RATELIMIT_PERMINUTE=100000 ./mvnw spring-boot:run
 k6 run scripts/k6-search-words.js                              # another host: -e BASE_URL=https://your-domain
 ```
 

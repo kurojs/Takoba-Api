@@ -16,8 +16,8 @@ and renews the HTTPS certificate by itself. Everything below was run against the
 ## 1. Get the code and configure it
 
 ```bash
-git clone https://github.com/kurojs/Takoba-Api.git
-cd Takoba-Api
+git clone https://github.com/kurojs/tofu-api.git
+cd tofu-api
 cp .env.example .env
 ```
 
@@ -25,7 +25,7 @@ Edit `.env`:
 
 | Variable | Required | Meaning |
 |---|---|---|
-| `DB_PASSWORD` | yes | Password of the PostgreSQL user `takoba`. Generate one with `openssl rand -base64 24` |
+| `DB_PASSWORD` | yes | Password of the PostgreSQL user `tofu`. Generate one with `openssl rand -base64 24` |
 | `DOMAIN` | for HTTPS | Public domain served by Caddy. Leave `localhost` to test on your own machine (self-signed certificate) |
 | `GOOGLE_TRANSLATE_KEY` | no | Key for Google's unofficial `translate-pa` endpoint. Empty is fine: translation then uses the keyless fallback |
 
@@ -78,6 +78,31 @@ curl -X POST https://your-domain/api/v1/search/words \
 
 `https://your-domain/about` shows the data credits.
 
+## Upgrading an existing Takoba deployment
+
+This repository, its Compose project, image, database and role were renamed from `Takoba-Api` /
+`takoba*` to `tofu-api` / `tofu*`. The new names are a **different Compose project**, so running
+`up` on an existing folder creates an empty `tofu-prod_pgdata` volume next to the old one.
+
+The database holds no user data: it is rebuilt from the files in `data/` by the importer, so the
+simplest and safest upgrade is to re-import into the new stack:
+
+```bash
+git pull
+docker compose -f docker-compose.prod.yaml up -d --build
+docker compose -f docker-compose.prod.yaml --profile import run --rm importer
+```
+
+If you would rather keep the already-imported database, copy the old volume into the new project
+name before starting it (the database inside is still named `takoba`, so also point the `api`
+service at it, or rename the database and role to `tofu`):
+
+```bash
+docker volume create tofu-prod_pgdata
+docker run --rm -v takoba-prod_pgdata:/from:ro -v tofu-prod_pgdata:/to alpine \
+  sh -c 'cp -a /from/. /to/'
+```
+
 ## Day-to-day
 
 ```bash
@@ -100,9 +125,9 @@ The API stores no user data: everything in the database comes from the downloade
 rebuild it. If you still want a dump to skip the import time:
 
 ```bash
-docker compose -f docker-compose.prod.yaml exec -T postgres pg_dump -U takoba takoba | gzip > takoba-backup.sql.gz
+docker compose -f docker-compose.prod.yaml exec -T postgres pg_dump -U tofu tofu | gzip > tofu-backup.sql.gz
 # restore into an empty database:
-gunzip -c takoba-backup.sql.gz | docker compose -f docker-compose.prod.yaml exec -T postgres psql -U takoba takoba
+gunzip -c tofu-backup.sql.gz | docker compose -f docker-compose.prod.yaml exec -T postgres psql -U tofu tofu
 ```
 
 ### Changing a setting
@@ -114,12 +139,12 @@ per minute per IP:
 ```yaml
   api:
     environment:
-      TAKOBA_RATELIMIT_PERMINUTE: 120
+      TOFU_RATELIMIT_PERMINUTE: 120
 ```
 
 ## How it is put together
 
-- The compose file has its own project name (`takoba-prod`), so its containers and volumes never mix with the
+- The compose file has its own project name (`tofu-prod`), so its containers and volumes never mix with the
   development database of `docker-compose.yaml`, even if both are used from the same folder.
 - The `api` image runs as a non-root user, and its heap is sized from the container's memory limit.
 - Tomcat honours `X-Forwarded-For` only when it comes from a proxy on a private network, which is Caddy on the Docker

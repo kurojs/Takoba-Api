@@ -1,11 +1,11 @@
 services:
   postgres:
     image: postgres:16
-    container_name: takoba-postgres
+    container_name: tofu-postgres
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_DB: takoba
+      POSTGRES_DB: tofu
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
     volumes:

@@ -1,6 +1,6 @@
 # Data sources and licences
 
-The Takoba API is only as good as the open data behind it. **This repository does not contain those datasets**:
+The Tofu API is only as good as the open data behind it. **This repository does not contain those datasets**:
 `scripts/download-data.sh` downloads them into `data/` (which is in `.gitignore`), and the importer loads them
 into PostgreSQL. The only data files in the repository are tiny excerpts (a few hundred bytes each) under
 `src/test/resources/sample-data`, used by the importer tests.
@@ -27,9 +27,9 @@ for your own case; this page is not legal advice.
 
 ### Language coverage
 
-Takoba offers 9 languages. Coverage depends on the source:
+Tofu offers 9 languages. Coverage depends on the source:
 
-| Takoba language | JMdict | KANJIDIC2 | Tatoeba |
+| Tofu language | JMdict | KANJIDIC2 | Tatoeba |
 |---|---|---|---|
 | English | yes | yes | yes |
 | Spanish | yes | yes | yes |
@@ -37,7 +37,7 @@ Takoba offers 9 languages. Coverage depends on the source:
 | German, Russian, Dutch, Hungarian, Slovenian | yes | no | yes |
 | Swedish | not listed on JMdict's official page | no | yes |
 
-When there is nothing in the requested language, the API answers in English and the Takoba extension translates
+When there is nothing in the requested language, the API answers in English and the Tofu extension translates
 the rest itself.
 
 ## Third-party services

@@ -7,25 +7,25 @@
 # See docs/DEPLOYMENT.md for the full walkthrough. The development database is docker-compose.yaml.
 
 # Own project name: containers and volumes never mix with the ones of docker-compose.yaml
-# (without this, both files in the same folder would share the project "takobaapi" and its pgdata volume).
-name: takoba-prod
+# (without this, both files in the same folder would share the project "tofuapi" and its pgdata volume).
+name: tofu-prod
 
 x-api: &api
   build: .
-  image: takoba-api
+  image: tofu-api
 
 services:
   postgres:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_DB: takoba
-      POSTGRES_USER: takoba
+      POSTGRES_DB: tofu
+      POSTGRES_USER: tofu
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U takoba -d takoba"]
+      test: ["CMD-SHELL", "pg_isready -U tofu -d tofu"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -39,11 +39,11 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/takoba
-      SPRING_DATASOURCE_USERNAME: takoba
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tofu
+      SPRING_DATASOURCE_USERNAME: tofu
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       GOOGLE_TRANSLATE_KEY: ${GOOGLE_TRANSLATE_KEY:-}
-      TAKOBA_DATADIR: /data
+      TOFU_DATADIR: /data
     volumes:
       - ./data:/data:ro   # kanjivg/ holds the stroke-order SVGs served by /api/v1/kanji/{literal}/strokes
     healthcheck:
@@ -63,10 +63,10 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: import
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/takoba
-      SPRING_DATASOURCE_USERNAME: takoba
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tofu
+      SPRING_DATASOURCE_USERNAME: tofu
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-      TAKOBA_DATADIR: /data
+      TOFU_DATADIR: /data
     volumes:
       - ./data:/data:ro
 

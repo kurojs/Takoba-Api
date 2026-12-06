@@ -7,7 +7,7 @@
 //
 // The API limits each IP to 60 requests per minute by default, so this script would hit 429 almost
 // immediately. Start the API with a higher limit for the test, for example:
-//   TAKOBA_RATELIMIT_PERMINUTE=100000 ./mvnw spring-boot:run
+//   TOFU_RATELIMIT_PERMINUTE=100000 ./mvnw spring-boot:run
 
 import http from 'k6/http';
 import { check } from 'k6';
