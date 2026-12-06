@@ -11,6 +11,7 @@ import org.springframework.web.util.HtmlUtils;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -29,7 +30,8 @@ public class GoogleTranslateClient {
     static final String LEGACY_URL =
             "https://translate.googleapis.com/translate_a/single?client=gtx&sl={sl}&tl={tl}&dt=t&q={q}";
 
-    private static final MediaType JSON_PROTOBUF = MediaType.parseMediaType("application/json+protobuf");
+    private static final MediaType JSON_PROTOBUF =
+            MediaType.parseMediaType("application/json+protobuf");
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
@@ -73,11 +75,13 @@ public class GoogleTranslateClient {
 
         try {
             String body = objectMapper.writeValueAsString(List.of(List.of(payload, source, target), "te_lib"));
+            // Send UTF-8 bytes explicitly: a String body would be written with the converter's
+            // default charset, which mangles non-Latin text (e.g. Japanese) into '?'.
             String response = restClient.post()
                     .uri(PA_ENDPOINT)
                     .contentType(JSON_PROTOBUF)
                     .header("X-Goog-API-Key", appProperties.googleTranslateKey())
-                    .body(body)
+                    .body(body.getBytes(StandardCharsets.UTF_8))
                     .retrieve()
                     .body(String.class);
             if (response == null || response.isBlank()) {

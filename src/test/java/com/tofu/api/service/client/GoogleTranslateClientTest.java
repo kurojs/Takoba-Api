@@ -10,6 +10,8 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 
+import java.nio.charset.StandardCharsets;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.startsWith;
@@ -121,6 +123,22 @@ class GoogleTranslateClientTest {
         assertThatThrownBy(() -> client.translate("hello", "auto", "es"))
                 .isInstanceOf(ExternalServiceException.class)
                 .hasMessage("Google Translate is unavailable");
+        server.verify();
+    }
+
+    @Test
+    void translate_sendsNonLatinTextAsUtf8Bytes() {
+        // Regression: a String body was written with the converter's default charset, so
+        // "食べる" reached Google as "???" and came back as a literal "???". The body must
+        // be the UTF-8 bytes of the Japanese text, never a lossy ASCII placeholder.
+        server.expect(requestTo(GoogleTranslateClient.PA_ENDPOINT))
+                .andExpect(method(HttpMethod.POST))
+                // assert the exact wire bytes: UTF-8 of the Japanese text, no lossy '?'.
+                .andExpect(content().bytes(
+                        "[[[\"食べる\"],\"ja\",\"es\"],\"te_lib\"]".getBytes(StandardCharsets.UTF_8)))
+                .andRespond(withSuccess("[[\"comer\"]]", JSON_PROTOBUF));
+
+        assertThat(client.translate("食べる", "ja", "es")).isEqualTo("comer");
         server.verify();
     }
 }
