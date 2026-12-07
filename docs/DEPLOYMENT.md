@@ -78,31 +78,6 @@ curl -X POST https://your-domain/api/v1/search/words \
 
 `https://your-domain/about` shows the data credits.
 
-## Upgrading an existing Takoba deployment
-
-This repository, its Compose project, image, database and role were renamed from `Takoba-Api` /
-`takoba*` to `tofu-api` / `tofu*`. The new names are a **different Compose project**, so running
-`up` on an existing folder creates an empty `tofu-prod_pgdata` volume next to the old one.
-
-The database holds no user data: it is rebuilt from the files in `data/` by the importer, so the
-simplest and safest upgrade is to re-import into the new stack:
-
-```bash
-git pull
-docker compose -f docker-compose.prod.yaml up -d --build
-docker compose -f docker-compose.prod.yaml --profile import run --rm importer
-```
-
-If you would rather keep the already-imported database, copy the old volume into the new project
-name before starting it (the database inside is still named `takoba`, so also point the `api`
-service at it, or rename the database and role to `tofu`):
-
-```bash
-docker volume create tofu-prod_pgdata
-docker run --rm -v takoba-prod_pgdata:/from:ro -v tofu-prod_pgdata:/to alpine \
-  sh -c 'cp -a /from/. /to/'
-```
-
 ## Day-to-day
 
 ```bash

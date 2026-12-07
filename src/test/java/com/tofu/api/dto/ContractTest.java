@@ -74,7 +74,7 @@ class ContractTest {
 
     @Test
     void searchRequests_acceptAMissingNoEnglishField() throws Exception {
-        // no_english is optional (as in the original Jotoba API): curl and Swagger users will not send it
+        // no_english is optional: curl and Swagger users will not send it
         WordSearchRequest words = mapper.readValue("{\"query\":\"水\",\"language\":\"English\"}", WordSearchRequest.class);
         assertThat(words.query()).isEqualTo("水");
         assertThat(words.noEnglish()).isNull();

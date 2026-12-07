@@ -150,8 +150,7 @@ stroke SVGs are not imported: they are served straight from `data/kanjivg/`.
 
 ## Decisions worth knowing
 
-- **Same JSON as Jotoba.** The Tofu extension only has to change its base URL. Fields it never reads (`url`,
-  `reading.furigana`) are not returned.
+- **Stable, minimal JSON.** Fields the extension never reads (`url`, `reading.furigana`) are not returned.
 - **PostgreSQL over a search engine.** `pg_trgm` GIN indexes cover "contains" searches, and a btree with
   `text_pattern_ops` covers exact and prefix searches. This keeps the deployment to one database.
 - **Kuromoji only as a fallback.** Direct matches are tried first; tokenising runs only when a Japanese query finds

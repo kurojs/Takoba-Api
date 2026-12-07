@@ -23,7 +23,7 @@ Include what you found, how to reproduce it, and which commit or version you tes
   disabled in the `prod` profile.
 - **No secrets in the repository.** `.env` and `data/` are in `.gitignore`; `.env.example` holds placeholders only.
 
-## Things to know when you self-host
+## Deployment notes
 
 - The API is public and has no login by design. If you expose it on the internet, keep the rate limit on, and put
   it behind HTTPS (the provided Caddy setup does this).

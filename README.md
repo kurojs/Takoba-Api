@@ -1,16 +1,11 @@
-# Tofu API
+<p align="center">
+  <img src="https://i.imgur.com/6otF28r.png" alt="Tofu API" width="640">
+</p>
 
-[![CI](https://github.com/kurojs/tofu-api/actions/workflows/ci.yml/badge.svg)](https://github.com/kurojs/tofu-api/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Java 25](https://img.shields.io/badge/Java-25-orange)
-![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-6db33f)
+An **open-source Japanese dictionary REST API**: words with pitch accent, kanji with stroke-order diagrams, example
+sentences, furigana, plus translation, AI explanations and word audio. It is the backend of the Tofu extension.
 
 > Live API: <https://api-tofu.kuuro.me>
-
-A self-hosted **Japanese dictionary REST API**: words with pitch accent, kanji with stroke-order diagrams, example
-sentences, furigana, plus translation, AI explanations and word audio. It is the backend of the Tofu extension and
-replaces its dependency on `jotoba.de`, returning the same JSON shape so the extension only has to change its base
-URL.
 
 - **Own data, no third-party outage.** Dictionary data is loaded into PostgreSQL from open datasets (JMdict,
   KANJIDIC2, Tatoeba, KanjiVG, Kanjium), not fetched live.

@@ -12,7 +12,7 @@ public record WordSearchRequest(
         String query,
         @NotNull(message = "Language cannot be null")
         Language language,
-        // Optional, like in the original Jotoba API. Boolean (not boolean): Jackson 3 rejects a missing primitive.
+        // Optional. Boolean (not boolean): Jackson 3 rejects a missing primitive.
         @JsonProperty("no_english")
         Boolean noEnglish
 ) {

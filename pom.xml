@@ -12,7 +12,7 @@
     <artifactId>api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>api</name>
-    <description>Self-hosted Japanese dictionary REST API (words, kanji, pitch accent, example sentences) for the Tofu extension</description>
+    <description>Open-source Japanese dictionary REST API (words, kanji, pitch accent, example sentences) for the Tofu extension</description>
     <url>https://github.com/kurojs/tofu-api</url>
     <licenses>
         <license>

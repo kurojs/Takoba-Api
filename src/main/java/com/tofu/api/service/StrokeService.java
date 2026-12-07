@@ -15,12 +15,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Renders KanjiVG stroke data the way Jotoba does: a horizontal filmstrip of
- * {@code N} frames (one per stroke), where frame {@code k} shows strokes {@code 0..k}
- * with the newest stroke highlighted and the previous ones muted. A faint calligraphy
- * grid sits underneath. Single accent colour (green) plus a neutral muted tone for
- * history, no numbers — the same look the extension used to consume from Jotoba's
- * {@code /resource/kanji/frames/{literal}} endpoint.
+ * Renders KanjiVG stroke data as a horizontal filmstrip of {@code N} frames (one per
+ * stroke), where frame {@code k} shows strokes {@code 0..k} with the newest stroke
+ * highlighted and the previous ones muted. A faint calligraphy grid sits underneath.
+ * Single accent colour (green) plus a neutral muted tone for history, no numbers.
  *
  * <p>Geometry is reused verbatim from KanjiVG (CC BY-SA 3.0).</p>
  */
